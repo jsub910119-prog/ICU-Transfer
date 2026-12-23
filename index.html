@@ -6,7 +6,7 @@
 </style>
 </head><body>
 <header><div class="headrow"><div><h1>ICU 전동기록</h1><small>공용 전동기록 초안 · v1.1 기반 · 온라인 테스트</small></div><span id="connection" class="pill off">연결 확인 중</span></div></header>
-<div class="wrap"><div class="warning">실제 환자정보 입력 금지 · 가상 데이터 전용 · 링크 소지자는 모두 조회와 수정 가능 · 방 생성 7일 후 접근 만료 <button hidden id="share">같은 방 링크 복사</button></div><section id="setup" style="background:white;padding:18px;margin-bottom:16px"><b>첫 PC에서만 테스트 방 만들기</b><p>새 Supabase 테스트 프로젝트에서 setup.sql을 먼저 실행하세요. 두 번째 PC에서는 공유받은 링크를 여세요.</p><input style="padding:10px;width:35%" id="url" placeholder="https://프로젝트ID.supabase.co"> <input style="padding:10px;width:35%" id="pk" placeholder="sb_publishable_ 공개 키"> <button id="create" class="primary">테스트 방 만들기</button></section>
+<div class="wrap"><div class="warning">실제 환자정보 입력 금지 · 가상 데이터 전용 · 링크 소지자는 모두 조회와 수정 가능 · 휴지통 기록은 전동 완료 7일 후 삭제 <button hidden id="share">같은 방 링크 복사</button></div><section id="setup" style="background:white;padding:18px;margin-bottom:16px"><b>새 테스트 방 만들기 (새 방은 7일간 사용)</b><p>새 Supabase 테스트 프로젝트에서 setup.sql을 먼저 실행하세요. 두 번째 PC에서는 공유받은 링크를 여세요.</p><input style="padding:10px;width:35%" id="url" placeholder="https://프로젝트ID.supabase.co"> <input style="padding:10px;width:35%" id="pk" placeholder="sb_publishable_ 공개 키"> <button id="create" class="primary">테스트 방 만들기</button></section>
 <div class="layout"><aside class="sidebar"><h3>침상 목록</h3><div id="beds" class="beds"></div><button class="trashbtn" id="trash">휴지통 (0)</button></aside>
 <main class="main"><div class="topline"><h2 id="bedtitle">BED 01</h2><span id="mode" class="meta">읽기 전용</span></div><div id="updated" class="meta">최종 수정 —</div><textarea id="editor" class="editor" readonly maxlength="50000" spellcheck="false" placeholder="전동기록을 입력하세요."></textarea>
 <div class="controls"><button id="save" class="primary" disabled>저장</button><button id="copy">전체 복사</button><button id="discard" class="danger hidden">미저장 내용 버리기</button><div class="spacer"></div><button id="move" disabled>침상 이동 / 교환</button><button id="complete" class="danger" disabled>전동 완료</button></div>
@@ -77,14 +77,29 @@ function change(s,p,n){
  }
  return true
 }
+async function pack(s){
+ const beds=await encrypt({beds:s.beds});
+ const trash=await Promise.all(s.trash.map(async t=>({until:t.deleted+604800,box:await encrypt(t)})));
+ return JSON.stringify({beds,trash});
+}
+async function unpack(doc,n){
+ if(doc[0]!=='{')return decrypt(doc);
+ const d=JSON.parse(doc),s=await decrypt(d.beds);
+ s.trash=await Promise.all(d.trash.filter(x=>x.until>n).map(x=>decrypt(x.box)));
+ return s;
+}
 async function sync(p){
  for(let i=0;i<5;i++){
  const row=await rpc();
  if(row.error)throw Error('만료되었거나 존재하지 않는 방입니다.');
- const s=await decrypt(row.doc);
+ const s=await unpack(row.doc,row.now);
+ if(row.doc[0]!=='{'){
+  const migrated=await rpc(row.version,await pack({...s,trash:view(s,row.now).trash}));
+  if(migrated.error||p)continue;
+ }
  if(!p)return view(s,row.now);
  if(!change(s,p,row.now))return null;
- const out=await rpc(row.version,await encrypt(s));
+ const out=await rpc(row.version,await pack(s));
  if(!out.error)return view(s,out.now);
  }
  return null
@@ -98,7 +113,7 @@ function checkConfig(){
 async function start(create){
  checkConfig();
  key=await crypto.subtle.importKey('raw',bytes(params.get('key')),'AES-GCM',false,['encrypt','decrypt']);
- if(create){await rpc(-1,await encrypt(initial()));history.replaceState(null,'','#'+params.toString())}
+ if(create){await rpc(-1,await pack(initial()));history.replaceState(null,'','#'+params.toString())}
  panel.hidden=true;el('share').hidden=false;launch();
 }
 el('create').onclick=async function(){
