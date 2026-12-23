@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ICU 전동기록</title>
+<style>
+*{box-sizing:border-box}body{font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;margin:0;background:#edf1f5;color:#1d2a38;font-size:14px}header{background:#18364a;color:white;padding:17px 26px}.headrow{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:23px;margin:0}header small{color:#c2d0d9;font-size:12px}.pill{border-radius:18px;background:#244e63;padding:7px 12px;font-size:12px}.pill.off{background:#944631}.wrap{max-width:1320px;margin:auto;padding:17px 22px}.warning{padding:9px 13px;background:#fff2d8;border:1px solid #ebd8a9;color:#795719;border-radius:7px;margin-bottom:12px;font-size:12px}.layout{display:flex;align-items:stretch;gap:15px}.sidebar{width:220px;flex:0 0 220px;background:white;border:1px solid #d6dee6;border-radius:9px;padding:13px}.main{flex:1;min-width:0;background:white;border:1px solid #d6dee6;border-radius:9px;padding:20px}.beds{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.beds button{height:64px;text-align:left;border:1px solid #d9e0e7;border-radius:7px;background:#f8fafc;color:#25384b;padding:10px;cursor:pointer}.beds button.active{border:2px solid #286d9a;background:#e6f1fa;padding:9px}.beds b{display:block;font-size:14px}.beds span{display:block;margin-top:6px;font-size:11px;color:#65798b}.beds button.has span{color:#17714c}.beds button.locked span{color:#a56817}button,input,textarea,select{font:inherit}button{cursor:pointer;border-radius:6px;border:1px solid #cad5e0;padding:9px 13px;background:white;color:#263b4c}button:hover{background:#eef4f8}button:disabled{cursor:default;opacity:.48}.primary{background:#225d83;border-color:#225d83;color:white}.primary:hover{background:#164b6d}.danger{color:#a33136;border-color:#e2b8b9}.meta{font-size:12px;color:#596d80;margin:5px 0 14px;line-height:1.6}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2{margin:0;font-size:21px}h3{font-size:14px;margin:0 0 12px}.editor{display:block;width:100%;min-height:390px;height:52vh;resize:vertical;padding:15px;border:1px solid #b9cad8;border-radius:7px;line-height:1.58;font-size:15px;background:#fff;color:#182535}.editor:read-only{background:#f5f7f9}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.spacer{flex:1}.status{padding:10px 0 0;color:#48677a;font-size:13px;min-height:31px}.status.problem{color:#a33035;font-weight:bold}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:12px 0;color:#63778a;font-size:12px}.trashbtn{width:100%;margin-top:14px}.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,35,49,.48);align-items:center;justify-content:center;z-index:20;padding:18px}.overlay.open{display:flex}.dialog{background:white;border-radius:10px;width:560px;max-width:100%;max-height:90vh;overflow:auto;padding:23px;box-shadow:0 8px 35px #1b344455}.dialog h2{font-size:19px;margin-bottom:13px}.dialog p{line-height:1.7}.dialog select{width:100%;padding:10px;margin:8px 0 12px;border:1px solid #b7c9d9;border-radius:5px}.trashitem{border:1px solid #d6dfe7;border-radius:7px;padding:12px;margin:9px 0}.trashitem pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;max-height:150px;overflow:auto;margin:8px 0;color:#3d5364;background:#f4f7fa;padding:9px}.trashitem .meta{margin:2px 0}.hidden{display:none!important}@media(max-width:760px){.wrap{padding:12px}.layout{display:block}.sidebar{width:auto;margin-bottom:12px}.beds{grid-template-columns:repeat(4,1fr)}.main{padding:15px}.editor{min-height:320px}.headrow{align-items:flex-start}.foot{display:block}}
+</style>
+</head><body>
+<header><div class="headrow"><div><h1>ICU 전동기록</h1><small>공용 전동기록 초안 · v1.1 기반 · 온라인 테스트</small></div><span id="connection" class="pill off">연결 확인 중</span></div></header>
+<div class="wrap"><div class="warning">실제 환자정보 입력 금지 · 가상 데이터 전용 · 링크 소지자는 모두 조회와 수정 가능 · 방 생성 7일 후 접근 만료 <button hidden id="share">같은 방 링크 복사</button></div><section id="setup" style="background:white;padding:18px;margin-bottom:16px"><b>첫 PC에서만 테스트 방 만들기</b><p>새 Supabase 테스트 프로젝트에서 setup.sql을 먼저 실행하세요. 두 번째 PC에서는 공유받은 링크를 여세요.</p><input style="padding:10px;width:35%" id="url" placeholder="https://프로젝트ID.supabase.co"> <input style="padding:10px;width:35%" id="pk" placeholder="sb_publishable_ 공개 키"> <button id="create" class="primary">테스트 방 만들기</button></section>
+<div class="layout"><aside class="sidebar"><h3>침상 목록</h3><div id="beds" class="beds"></div><button class="trashbtn" id="trash">휴지통 (0)</button></aside>
+<main class="main"><div class="topline"><h2 id="bedtitle">BED 01</h2><span id="mode" class="meta">읽기 전용</span></div><div id="updated" class="meta">최종 수정 —</div><textarea id="editor" class="editor" readonly maxlength="50000" spellcheck="false" placeholder="전동기록을 입력하세요."></textarea>
+<div class="controls"><button id="save" class="primary" disabled>저장</button><button id="copy">전체 복사</button><button id="discard" class="danger hidden">미저장 내용 버리기</button><div class="spacer"></div><button id="move" disabled>침상 이동 / 교환</button><button id="complete" class="danger" disabled>전동 완료</button></div>
+<div class="status" id="status" role="status">서버 연결을 기다리는 중...</div></main></div>
+<div class="foot"><span>자동 저장: 입력 중단 2초 / 연속 입력 최대 10초 · Ctrl+S</span><span id="backup">최근 백업 —</span></div></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="dialog"><h2 id="dialogtitle"></h2><div id="dialogbody"></div><div class="controls"><div class="spacer"></div><button id="cancel">닫기</button><button id="confirm" class="primary">확인</button></div></div></div>
+<script>
+(function(){
+'use strict';
+function el(id){return document.getElementById(id);}
+function guid(){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});}
+var client=crypto.randomUUID(), selected=1, data=null, revision=0, dirty=false, own=false, online=false, busy=false, timer=null, firstEdit=0, epoch=0, pollBusy=false, queued=false, dialogAction=null, lastInput=0, switching=false;
+var editor=el('editor');
+function bed(id){return data&&data.beds[id-1];}
+function two(n){return n<10?'0'+n:String(n);}
+function name(id){return 'BED '+two(id);}
+function time(v){if(!v)return '—';var d=new Date(v*1000);return d.getFullYear()+'.'+two(d.getMonth()+1)+'.'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());}
+function status(msg,bad){el('status').textContent=msg;el('status').className='status'+(bad?' problem':'');}
+const panel=el('setup'), params=new URLSearchParams(location.hash.slice(1));
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function base(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)}
+let key;
+async function encrypt(state){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(state)));
+ return base(iv)+base(new Uint8Array(enc));
+}
+async function decrypt(s){
+ const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(s.slice(0,16))},key,bytes(s.slice(16)));
+ return JSON.parse(new TextDecoder().decode(buf));
+}
+async function rpc(v=null,doc=null){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+ const response=await fetch(params.get('url')+'/rest/v1/rpc/icu_demo',{method:'POST',headers:{apikey:params.get('pk'),'Content-Type':'application/json'},body:JSON.stringify({r:params.get('room'),v,doc}),signal:controller.signal,referrerPolicy:'no-referrer'});
+ if(!response.ok)throw Error('Supabase 설정과 setup.sql 실행 여부 확인 ('+response.status+')');
+ return await response.json();
+ }finally{clearTimeout(timeout)}
+}
+function initial(){return {beds:Array.from({length:12},(_,i)=>({id:i+1,text:'',rev:0,updated:0})),trash:[]}}
+function view(s,n){
+ return {beds:s.beds.map(b=>({...b,own:b.until>n&&b.owner===client,locked:b.until>n&&b.owner!==client})),trash:s.trash.filter(t=>t.deleted+604800>n)}
+}
+function change(s,p,n){
+ const b=s.beds[p.bed-1],free=x=>x&&(!(x.until>n)||x.owner===client);
+ const unlock=x=>{x.owner='';x.until=0},lock=x=>{x.owner=client;x.until=n+30};
+ const write=(x,t)=>{x.text=t;x.rev++;x.updated=n;unlock(x)};
+ if(!free(b))return false;
+ if(p.op==='lock'){lock(b);return true}
+ if(p.op==='release'){unlock(b);return true}
+ if(b.rev!==p.rev)return false;
+ if(p.op==='restore'){
+ const i=s.trash.findIndex(t=>t.id===p.trash&&t.deleted+604800>n);
+ if(i<0||b.text)return false;
+ write(b,s.trash.splice(i,1)[0].text);return true
+ }
+ if(b.owner!==client||!(b.until>n))return false;
+ switch(p.op){
+ case 'renew':lock(b);break;
+ case 'save':write(b,p.text);lock(b);break;
+ case 'move':{
+ const t=s.beds[p.target-1];if(!free(t)||t===b||t.rev!==p.targetrev)return false;
+ const old=b.text;write(b,t.text);write(t,old);break}
+ case 'complete':
+ if(!b.text)return false;
+ s.trash.push({id:crypto.randomUUID(),bed:p.bed,text:b.text,deleted:n});write(b,'');break;
+ default:return false
+ }
+ return true
+}
+async function sync(p){
+ for(let i=0;i<5;i++){
+ const row=await rpc();
+ if(row.error)throw Error('만료되었거나 존재하지 않는 방입니다.');
+ const s=await decrypt(row.doc);
+ if(!p)return view(s,row.now);
+ if(!change(s,p,row.now))return null;
+ const out=await rpc(row.version,await encrypt(s));
+ if(!out.error)return view(s,out.now);
+ }
+ return null
+}
+function request(method,path,p,done){
+ sync(p).then(r=>done(!!r,r,r?200:409),err=>{done(false,null,0);status('동기화 실패 · '+err.message+' · 입력 중이면 창을 닫지 마세요.',true)})
+}
+function checkConfig(){
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(params.get('url'))||!/^sb_publishable_[\w-]+$/.test(params.get('pk')))throw Error('프로젝트 URL과 sb_publishable_로 시작하는 공개 키를 확인하세요.');
+}
+async function start(create){
+ checkConfig();
+ key=await crypto.subtle.importKey('raw',bytes(params.get('key')),'AES-GCM',false,['encrypt','decrypt']);
+ if(create){await rpc(-1,await encrypt(initial()));history.replaceState(null,'','#'+params.toString())}
+ panel.hidden=true;el('share').hidden=false;launch();
+}
+el('create').onclick=async function(){
+ this.disabled=true;
+ try{
+ params.set('url',el('url').value.trim().replace(/\/$/,''));
+ params.set('pk',el('pk').value.trim());params.set('room',crypto.randomUUID());params.set('key',base(crypto.getRandomValues(new Uint8Array(32))));
+ await start(true)
+ }catch(e){status(e.message,true);this.disabled=false}
+};
+el('share').onclick=async function(){try{await navigator.clipboard.writeText(location.href);status('테스트 링크 복사 완료 · 링크를 가진 사람은 누구나 읽고 수정할 수 있습니다.',false)}catch(e){prompt('전체 링크 복사',location.href)}};
+
+function render(){var list=el('beds');list.innerHTML='';for(var i=1;i<=12;i++){(function(id){var b=bed(id),button=document.createElement('button'),title=document.createElement('b'),tag=document.createElement('span');button.className=(id===selected?'active ':'')+(b&&b.text?'has ':'')+(b&&b.locked?'locked':'');title.textContent=name(id);tag.textContent=b?(b.locked?'편집 중':b.own?'내 편집 중':b.text?'작성됨':'공실'):'—';button.appendChild(title);button.appendChild(tag);button.onclick=function(){select(id);};button.disabled=busy||!data;list.appendChild(button);})(i);}
+var current=bed(selected);el('bedtitle').textContent=name(selected);el('updated').textContent='최종 수정 '+time(current&&current.updated);el('connection').textContent=online?'서버 연결됨':'서버 연결 끊김';el('connection').className='pill'+(online?'':' off');
+el('mode').textContent=current&&current.locked?'다른 PC에서 작성 중 · 읽기 전용':dirty&&current&&current.rev!==revision?'기록 변경 충돌':own?'작성 중':'입력 가능';
+var blocked=!current||current.locked||(dirty&&current.rev!==revision);
+editor.readOnly=(busy&&!dirty)||blocked||switching||el('overlay').className==='overlay open';
+el('discard').className=dirty&&blocked?'danger':'danger hidden';el('save').disabled=blocked||busy||!online;el('move').disabled=blocked||busy||!online||!editor.value;el('complete').disabled=blocked||busy||!online||!editor.value;el('trash').disabled=busy||!online;el('confirm').disabled=busy;
+el('trash').textContent='휴지통 ('+(data?data.trash.length:0)+')';el('backup').textContent='테스트용 · 별도 백업 없음';}
+function adopt(result,load){data=result;online=true;var b=bed(selected);if(load){editor.value=b.text;revision=b.rev;dirty=false;firstEdit=0;own=b.own;}else if(!dirty){if(b.rev!==revision){editor.value=b.text;revision=b.rev;}own=b.own;}else if(b.rev!==revision||b.locked){own=false;status('다른 PC에서 기록이 변경됐습니다. 현재 입력은 유지됩니다. 복사한 뒤 최신 기록을 불러오세요.',true);}else{own=b.own;}
+render();}
+function fail(code,body){if(code===0||code>=500){online=false;status('저장/연결 실패 · 입력 내용은 현재 화면에 유지됩니다. 새로고침하거나 창을 닫지 마세요.',true);}else if(code===409){status('다른 PC 또는 변경된 기록과 충돌했어요. 입력 내용은 보존됩니다. 복사 후 다시 확인하세요.',true);}else{status('요청을 완료하지 못했습니다. 다시 확인하세요. ('+code+')',true);}render();}
+function action(op,extra,callback){if(busy){if(callback)callback(false);return;}busy=true;epoch++;render();var p={op:op,client:client,bed:selected,rev:revision};for(var k in extra)p[k]=extra[k];request('POST','/api/action',p,function(ok,result,code,body){busy=false;if(ok){online=true;data=result;}else fail(code,body);if(callback)callback(ok,result,code);render();});}
+function schedule(){clearTimeout(timer);if(!dirty||!online)return;var elapsed=Date.now()-firstEdit;timer=setTimeout(function(){save();},Math.max(0,Math.min(2000,10000-elapsed)));}
+function ensureLock(callback){if(own){if(callback)callback(true);return;}if(busy||!online||!bed(selected)||bed(selected).locked||(dirty&&bed(selected).rev!==revision)){if(callback)callback(false);return;}
+var oldRev=revision;action('lock',{},function(ok,r){if(!ok){if(callback)callback(false);poll();return;}var b=bed(selected);if(b.rev!==oldRev){if(dirty){own=false;status('다른 PC에서 기록이 변경됐습니다. 작성 내용은 보존됩니다. 복사 후 최신 기록을 불러오세요.',true);action('release',{},function(done,result){if(done)adopt(result,false);});}else{adopt(r,true);release(function(){});status('기록이 변경되었습니다. 확인 후 다시 시도하세요.',true);}if(callback)callback(false);return;}
+adopt(r,false);if(dirty)schedule();if(callback)callback(true);});}
+function save(callback){clearTimeout(timer);if(!dirty){if(callback)callback(true);return;}if(busy){queued=true;if(callback)callback(false);return;}if(!online){status('미저장 내용이 있습니다. 연결을 확인하세요.',true);if(callback)callback(false);return;}
+if(!own){ensureLock(function(ok){if(ok)save(callback);else if(callback)callback(false);});return;}
+var value=editor.value, originalRevision=revision;status('저장 중...',false);
+action('save',{text:value,rev:originalRevision},function(ok,result,code){if(ok){revision=bed(selected).rev;own=bed(selected).own;if(editor.value===value){dirty=false;firstEdit=0;status('자동 저장 완료 · '+time(bed(selected).updated),false);}else{dirty=true;firstEdit=Date.now();schedule();}render();}else if(code===409){own=false;render();poll();}if(callback)callback(ok&&!dirty);if(queued){queued=false;if(dirty)schedule();}});}
+function release(callback){if(!own){if(callback)callback(true);return;}action('release',{},function(ok,r){if(ok){own=false;adopt(r,false);if(dirty)schedule();}if(callback)callback(ok);});}
+function settle(callback){var b=bed(selected);if(dirty&&b&&(b.locked||b.rev!==revision)){if(confirm('미저장 내용은 복사했나요? 현재 입력을 버리고 이동할까요?')){dirty=false;firstEdit=0;callback(true);}else callback(false);return;}save(function(ok){if(ok)release(callback);else callback(false);});}
+function select(id){if(id===selected||busy||switching)return;switching=true;render();settle(function(ok){switching=false;if(!ok){render();return;}selected=id;epoch++;if(data){adopt(data,true);status(bed(id).locked?'다른 PC에서 작성 중입니다.':'',false);}poll();});}
+function prepare(callback){ensureLock(function(ok){if(!ok)return;save(callback);});}
+function poll(){if(busy||pollBusy)return;pollBusy=true;var e=epoch;request('GET','/api/state?client='+encodeURIComponent(client),null,function(ok,r,code,body){pollBusy=false;if(e!==epoch||busy)return;if(ok){var previously=online;adopt(r,false);var b=bed(selected);if(dirty&&!own&&!b.locked&&b.rev===revision)ensureLock(function(locked){if(locked)schedule();});else if(own&&dirty&&(!previously||Date.now()-firstEdit>=10000))save();else if(!previously&&!dirty)status('',false);}else fail(code,body);});}
+editor.oninput=function(){lastInput=Date.now();if(!dirty)firstEdit=lastInput;dirty=true;status('작성 중 · 자동 저장 예정',false);if(!own&&!busy&&online)ensureLock(function(ok){if(ok)schedule();});else schedule();render();};
+el('discard').onclick=function(){if(!confirm('복사되지 않은 미저장 내용은 사라집니다. 최신 기록을 불러올까요?'))return;dirty=false;firstEdit=0;if(data)adopt(data,true);poll();};
+el('save').onclick=function(){save(function(ok){if(ok)status('저장 완료',false);});};
+el('copy').onclick=function(){var current=editor.value;editor.focus();editor.select();try{if(document.execCommand('copy'))status('전체 내용 복사 완료',false);else status('전체 선택됨 · Ctrl+C로 복사하세요.',false);}catch(e){status('전체 선택됨 · Ctrl+C로 복사하세요.',false);}};
+document.onkeydown=function(e){e=e||window.event;if((e.ctrlKey||e.metaKey)&&(e.keyCode===83)){e.preventDefault();if(dirty)save();}};
+function openDialog(title,body,action,confirmText){el('dialogtitle').textContent=title;el('dialogbody').innerHTML='';if(typeof body==='string'){var p=document.createElement('p');p.textContent=body;el('dialogbody').appendChild(p);}else el('dialogbody').appendChild(body);dialogAction=action;el('confirm').className='primary'+(action?'':' hidden');el('confirm').textContent=confirmText||'확인';el('overlay').className='overlay open';editor.readOnly=true;el('cancel').focus();}
+function closeDialog(){el('overlay').className='overlay';dialogAction=null;render();}
+el('cancel').onclick=closeDialog;el('confirm').onclick=function(){var act=dialogAction;closeDialog();if(act)act();};document.addEventListener('keydown',function(e){if(e.keyCode===27)closeDialog();});
+function targetSelector(exclude,onlyEmpty){var s=document.createElement('select');for(var i=1;i<=12;i++){var b=bed(i);if(i===exclude||!b||b.locked||(onlyEmpty&&b.text))continue;var o=document.createElement('option');o.value=i;o.textContent=name(i)+(b.text?' · 작성됨':' · 공실');s.appendChild(o);}return s;}
+el('move').onclick=function(){prepare(function(ok){if(!ok)return;var box=document.createElement('div'),p=document.createElement('p'),s=targetSelector(selected,false);p.textContent='빈 침상으로 이동하거나, 기록이 있는 침상과 서로 교환합니다.';box.appendChild(p);box.appendChild(s);if(!s.options.length){status('이동할 수 있는 침상이 없습니다.',true);return;}var expected=revision;openDialog('침상 이동 · '+name(selected),box,function(){var target=Number(s.value),b=bed(target);if(!b)return;var captured=b.rev;openDialog('침상 이동 확인',name(selected)+' '+(b.text?'↔':'→')+' '+name(target)+' 기록을 '+(b.text?'교환':'이동')+'할까요?',function(){action('move',{rev:expected,target:target,targetrev:captured},function(ok,r){if(ok){selected=target;adopt(r,true);status('침상 이동 완료',false);}else poll();});},'이동 확인');},'다음');});};
+el('complete').onclick=function(){prepare(function(ok){if(!ok)return;var expected=revision;openDialog('전동 완료 확인','EMR 전동기록지에 저장하였나요?',function(){action('complete',{rev:expected},function(ok,r){if(ok){adopt(r,true);status('전동 완료 · 휴지통으로 이동했습니다.',false);}else poll();});},'전동 완료');});};
+el('trash').onclick=function(){if(dirty){status('휴지통을 열기 전에 저장해 주세요.',true);return;}var box=document.createElement('div');if(!data.trash.length){var p=document.createElement('p');p.textContent='휴지통이 비어 있습니다.';box.appendChild(p);}
+data.trash.slice().reverse().forEach(function(t){var item=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('p'),preview=document.createElement('pre'),btn=document.createElement('button');item.className='trashitem';title.textContent=name(t.bed)+' · 전동 완료';meta.className='meta';meta.textContent='삭제 '+time(t.deleted)+' / 보관 만료 '+time(t.deleted+604800);preview.textContent=t.text;btn.textContent='복원';btn.onclick=function(){var restoreBox=document.createElement('div'),p=document.createElement('p'),s=targetSelector(0,true);p.textContent='기록이 없는 침상에만 복원할 수 있습니다.';restoreBox.appendChild(p);restoreBox.appendChild(s);if(!s.options.length){openDialog('복원 불가','비어 있는 침상이 없습니다.',null);return;}for(var j=0;j<s.options.length;j++)if(Number(s.options[j].value)===t.bed)s.selectedIndex=j;openDialog('복원할 침상 선택',restoreBox,function(){var target=Number(s.value),b=bed(target);if(!b)return;settle(function(ok){if(!ok)return;action('restore',{bed:target,rev:b.rev,trash:t.id},function(ok,r){if(ok){selected=target;adopt(r,true);status('휴지통 기록 복원 완료',false);}else poll();});});},'복원');};item.appendChild(title);item.appendChild(meta);item.appendChild(preview);item.appendChild(btn);box.appendChild(item);});
+openDialog('휴지통 · 7일 보관',box,null);};
+window.onbeforeunload=function(e){if(dirty){e=e||window.event;e.returnValue='저장되지 않은 기록이 있습니다.';return e.returnValue;}};
+function launch(){setInterval(poll,2000);setInterval(function(){if(own&&!busy&&online){if(!dirty&&!switching&&el('overlay').className!=='overlay open'&&Date.now()-lastInput>=15000){release(function(){});}else action('renew',{},function(ok,r,code){if(ok)adopt(r,false);else if(code===409){own=false;render();poll();}});}},5000);
+render();poll();}
+render();
+if(params.has('room'))start(false).catch(e=>status(e.message,true));else status('테스트 방을 만들거나 공유 링크를 열어주세요.',false);
+})();
+</script></body></html>
