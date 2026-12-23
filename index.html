@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{font-family:"Malgun Gothic","맑은 고딕",Arial,sans-serif;margin:0;background:#edf1f5;color:#1d2a38;font-size:14px}header{background:#18364a;color:white;padding:17px 26px}.headrow{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:23px;margin:0}header small{color:#c2d0d9;font-size:12px}.pill{border-radius:18px;background:#244e63;padding:7px 12px;font-size:12px}.pill.off{background:#944631}.wrap{max-width:1320px;margin:auto;padding:17px 22px}.warning{padding:9px 13px;background:#fff2d8;border:1px solid #ebd8a9;color:#795719;border-radius:7px;margin-bottom:12px;font-size:12px}.layout{display:flex;align-items:stretch;gap:15px}.sidebar{width:220px;flex:0 0 220px;background:white;border:1px solid #d6dee6;border-radius:9px;padding:13px}.main{flex:1;min-width:0;background:white;border:1px solid #d6dee6;border-radius:9px;padding:20px}.beds{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.beds button{height:64px;text-align:left;border:1px solid #d9e0e7;border-radius:7px;background:#f8fafc;color:#25384b;padding:10px;cursor:pointer}.beds button.active{border:2px solid #286d9a;background:#e6f1fa;padding:9px}.beds b{display:block;font-size:14px}.beds span{display:block;margin-top:6px;font-size:11px;color:#65798b}.beds button.has span{color:#17714c}.beds button.locked span{color:#a56817}button,input,textarea,select{font:inherit}button{cursor:pointer;border-radius:6px;border:1px solid #cad5e0;padding:9px 13px;background:white;color:#263b4c}button:hover{background:#eef4f8}button:disabled{cursor:default;opacity:.48}button.pending:disabled{opacity:1;cursor:progress}.primary{background:#225d83;border-color:#225d83;color:white}.primary:hover{background:#164b6d}.danger{color:#a33136;border-color:#e2b8b9}.meta{font-size:12px;color:#596d80;margin:5px 0 14px;line-height:1.6}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2{margin:0;font-size:21px}h3{font-size:14px;margin:0 0 12px}.editor{display:block;width:100%;min-height:390px;height:52vh;resize:vertical;padding:15px;border:1px solid #b9cad8;border-radius:7px;line-height:1.58;font-size:15px;background:#fff;color:#182535}.editor:read-only{background:#f5f7f9}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.spacer{flex:1}.status{padding:10px 0 0;color:#48677a;font-size:13px;min-height:31px}.status.problem{color:#a33035;font-weight:bold}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:12px 0;color:#63778a;font-size:12px}.trashbtn{width:100%;margin-top:14px}.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,35,49,.48);align-items:center;justify-content:center;z-index:20;padding:18px}.overlay.open{display:flex}.dialog{background:white;border-radius:10px;width:560px;max-width:100%;max-height:90vh;overflow:auto;padding:23px;box-shadow:0 8px 35px #1b344455}.dialog h2{font-size:19px;margin-bottom:13px}.dialog p{line-height:1.7}.dialog select{width:100%;padding:10px;margin:8px 0 12px;border:1px solid #b7c9d9;border-radius:5px}.trashitem{border:1px solid #d6dfe7;border-radius:7px;padding:12px;margin:9px 0}.trashitem pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;max-height:150px;overflow:auto;margin:8px 0;color:#3d5364;background:#f4f7fa;padding:9px}.trashitem .meta{margin:2px 0}.hidden{display:none!important}@media(max-width:760px){.wrap{padding:12px}.layout{display:block}.sidebar{width:auto;margin-bottom:12px}.beds{grid-template-columns:repeat(4,1fr)}.main{padding:15px}.editor{min-height:320px}.headrow{align-items:flex-start}.foot{display:block}}
 </style>
 </head><body>
-<header><div class="headrow"><div><h1>ICU 전동기록</h1><small>공용 전동기록 초안 · v1.1 기반 · 온라인 테스트</small></div><span id="connection" class="pill off">연결 확인 중</span></div></header>
+<header><div class="headrow"><div><h1>ICU 전동기록</h1><small>공용 전동기록 초안 · v1.2 · 온라인 테스트</small></div><span id="connection" class="pill off">연결 확인 중</span></div></header>
 <style>[hidden]{display:none!important}#gate{max-width:410px;margin:8vh auto;padding:30px;background:white;border:1px solid #d8e3ea;border-radius:18px;box-shadow:0 10px 36px #18364a11}#gate h2{margin:0 0 12px}#gate label{display:block;margin:16px 0 6px;font-weight:bold}#gate input{font:inherit;font-size:18px;padding:12px;width:100%;border:1px solid #94adbb;border-radius:8px}#gate button{margin-top:14px;width:100%;min-height:44px}#gate p{line-height:1.65;color:#466071}#gate #message{color:#963c20}#pin{letter-spacing:8px;text-align:center}</style>
 <div class="wrap"><div class="warning">실제 환자정보 입력 금지 · 가상 데이터 전용 · 전동 완료 7일 후 휴지통에서 삭제</div>
 <form id="gate" autocomplete="off"><h2 id="title">전동기록지 입장</h2><p id="help"></p>
@@ -45,10 +45,10 @@ async function access(p){
  const res=await fetch('https://iwpbnhlpvjaxlhdnbcgv.supabase.co/rest/v1/rpc/icu_access',{method:'POST',headers:{apikey:'sb_publishable_7XAG7ryBL2phsPkU0iR4WQ_y5r7n8X3','Content-Type':'application/json'},body:JSON.stringify({p}),referrerPolicy:'no-referrer',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined});
  if(!res.ok)throw Error('서버 연결 실패');const r=await res.json();if(r.error==='expired')exitGate();return r;
 }
-async function rpc(v=null,doc=null){return access({op:'data',session,v,doc})}
-function exitGate(){session='';dirty=false;el('records').hidden=true;el('overlay').className='overlay';location.replace(location.pathname+'?login='+Date.now())}
+async function rpc(v=null,doc=null,known=null){if(!activeSession())throw Error('로그인이 필요합니다.');return access({op:'data',session,v,doc,known,compact:1})}
+function exitGate(){if(leaving)return;leaving=true;clearInterval(pollTimer);clearInterval(renewTimer);clearTimeout(timer);snapshot=null;key=null;session='';dirty=false;el('records').hidden=true;el('overlay').className='overlay';location.replace(location.pathname+'?login='+Date.now())}
 el('leave').onclick=async()=>{if(dirty&&!confirm('저장되지 않은 입력을 버리고 로그아웃할까요?'))return;try{await access({op:'logout',session})}finally{exitGate()}};
-for(const event of ['keydown','pointerdown','input','wheel'])document.addEventListener(event,()=>{if(!session)return;const now=Date.now();if(now-lastActive>=1800000)return exitGate();lastActive=now;if(now-touched>30000){touched=now;access({op:'touch',session}).catch(()=>{})}});
+for(const event of ['keydown','pointerdown','input','wheel'])document.addEventListener(event,()=>{if(!session||leaving)return;const now=Date.now();if(now-lastActive>=1800000)return exitGate();lastActive=now;if(now-touched>30000){touched=now;access({op:'touch',session}).catch(()=>{})}});
 setInterval(()=>{if(session&&Date.now()-lastActive>=1800000)exitGate()},5000);
 window.addEventListener('pageshow',e=>{if(e.persisted)exitGate()});
 gate.onsubmit=async e=>{e.preventDefault();const msg=el('message'),pin=el('pin').value,pw=el('admin').value;
@@ -116,19 +116,32 @@ async function unpack(doc,n){
  s.trash=await Promise.all(d.trash.filter(x=>x.until>n).map(x=>decrypt(x.box)));
  return s;
 }
+let snapshot=null,pollTimer,renewTimer,leaving=false;
+function activeSession(){
+ if(!session||leaving)return false;
+ if(Date.now()-lastActive>=1800000){exitGate();return false}
+ return true;
+}
+function remember(version,state){
+ if(!snapshot||snapshot.version<version)snapshot={version,state};
+}
 async function sync(p){
  for(let i=0;i<5;i++){
- const row=await rpc();
- if(row.error)throw Error('만료되었거나 존재하지 않는 방입니다.');
- const s=await unpack(row.doc,row.now);
- if(row.doc[0]!=='{'){
-  const migrated=await rpc(row.version,await pack({...s,trash:view(s,row.now).trash}));
-  if(migrated.error||p)continue;
- }
- if(!p)return view(s,row.now);
- if(!change(s,p,row.now))return null;
- const out=await rpc(row.version,await pack(s));
- if(!out.error)return view(s,out.now);
+  const known=snapshot;
+  const reply=await rpc(null,null,known?known.version:null);
+  const same=typeof reply==='number';
+  if(!activeSession()||reply.error||same&&!known)throw Error('로그인 상태를 확인하세요.');
+  const now=same?reply:reply.now,version=same?known.version:reply.version;
+  const state=same?known.state:await unpack(reply.doc,now);
+  if(!same)remember(version,state);
+  if(!p)return view(state,now);
+  const draft={beds:state.beds.map(b=>({...b})),trash:state.trash.filter(t=>t.deleted+604800>now)};
+  if(!change(draft,p,now))return null;
+  const out=await rpc(version,await pack(draft));
+  if(out.error==='retry')continue;
+  if(out.error||!activeSession())throw Error('저장 실패');
+  remember(out.version,draft);
+  return view(draft,out.now);
  }
  return null
 }
@@ -186,7 +199,7 @@ function release(callback){if(!own){if(callback)callback(true);return;}action('r
 function settle(callback){var b=bed(selected);if(dirty&&b&&(b.locked||b.rev!==revision)){if(confirm('미저장 내용은 복사했나요? 현재 입력을 버리고 이동할까요?')){dirty=false;firstEdit=0;callback(true);}else callback(false);return;}save(function(ok){if(ok)release(callback);else callback(false);});}
 function select(id){if(id===selected||busy||switching)return;switching=true;render();settle(function(ok){switching=false;if(!ok){render();return;}selected=id;epoch++;if(data){adopt(data,true);status(bed(id).locked?'다른 PC에서 작성 중입니다.':'',false);}poll();});}
 function prepare(callback){ensureLock(function(ok){if(!ok)return;save(callback);});}
-function poll(){if(busy||pollBusy)return;pollBusy=true;var e=epoch;request('GET','/api/state?client='+encodeURIComponent(client),null,function(ok,r,code,body){pollBusy=false;if(e!==epoch||busy)return;if(ok){var previously=online;adopt(r,false);var b=bed(selected);if(dirty&&!own&&!b.locked&&b.rev===revision)ensureLock(function(locked){if(locked)schedule();});else if(own&&dirty&&(!previously||Date.now()-firstEdit>=10000))save();else if(!previously&&!dirty)status('',false);}else fail(code,body);});}
+function poll(){if(!activeSession()||busy||pollBusy)return;pollBusy=true;var e=epoch;request('GET','/api/state?client='+encodeURIComponent(client),null,function(ok,r,code,body){pollBusy=false;if(e!==epoch||busy)return;if(ok){var previously=online;adopt(r,false);var b=bed(selected);if(dirty&&!own&&!b.locked&&b.rev===revision)ensureLock(function(locked){if(locked)schedule();});else if(own&&dirty&&(!previously||Date.now()-firstEdit>=10000))save();else if(!previously&&!dirty)status('',false);}else fail(code,body);});}
 editor.oninput=function(){lastInput=Date.now();if(!dirty)firstEdit=lastInput;dirty=true;status('작성 중 · 자동 저장 예정',false);if(!own&&!busy&&online)ensureLock(function(ok){if(ok)schedule();});else schedule();render();};
 el('discard').onclick=function(){if(!confirm('복사되지 않은 미저장 내용은 사라집니다. 최신 기록을 불러올까요?'))return;dirty=false;firstEdit=0;if(data)adopt(data,true);poll();};
 el('save').onclick=function(){save(function(ok){if(ok)status('저장 완료',false);});};
@@ -202,7 +215,7 @@ el('trash').onclick=function(){if(dirty){status('휴지통을 열기 전에 저�
 data.trash.slice().reverse().forEach(function(t){var item=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('p'),preview=document.createElement('pre'),btn=document.createElement('button');item.className='trashitem';title.textContent=name(t.bed)+' · 전동 완료';meta.className='meta';meta.textContent='삭제 '+time(t.deleted)+' / 보관 만료 '+time(t.deleted+604800);preview.textContent=t.text;btn.textContent='복원';btn.onclick=function(){var restoreBox=document.createElement('div'),p=document.createElement('p'),s=targetSelector(0,true);p.textContent='기록이 없는 침상에만 복원할 수 있습니다.';restoreBox.appendChild(p);restoreBox.appendChild(s);if(!s.options.length){openDialog('복원 불가','비어 있는 침상이 없습니다.',null);return;}for(var j=0;j<s.options.length;j++)if(Number(s.options[j].value)===t.bed)s.selectedIndex=j;openDialog('복원할 침상 선택',restoreBox,function(){var target=Number(s.value),b=bed(target);if(!b)return;settle(function(ok){if(!ok)return;action('restore',{bed:target,rev:b.rev,trash:t.id},function(ok,r){if(ok){selected=target;adopt(r,true);status('휴지통 기록 복원 완료',false);}else poll();});});},'복원');};item.appendChild(title);item.appendChild(meta);item.appendChild(preview);item.appendChild(btn);box.appendChild(item);});
 openDialog('휴지통 · 7일 보관',box,null);};
 window.onbeforeunload=function(e){if(dirty){e=e||window.event;e.returnValue='저장되지 않은 기록이 있습니다.';return e.returnValue;}};
-function launch(){setInterval(poll,2000);setInterval(function(){if(own&&!busy&&online){if(!dirty&&!switching&&el('overlay').className!=='overlay open'&&Date.now()-lastInput>=15000){release(function(){});}else action('renew',{},function(ok,r,code){if(ok)adopt(r,false);else if(code===409){own=false;render();poll();}});}},5000);
+function launch(){pollTimer=setInterval(poll,2000);renewTimer=setInterval(function(){if(activeSession()&&own&&!busy&&online){if(!dirty&&!switching&&el('overlay').className!=='overlay open'&&Date.now()-lastInput>=15000){release(function(){});}else action('renew',{},function(ok,r,code){if(ok)adopt(r,false);else if(code===409){own=false;render();poll();}});}},5000);
 render();poll();}
 showGate();
 })();
